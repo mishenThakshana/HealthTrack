@@ -63,6 +63,13 @@ public class ClientsController(ApplicationDbContext db, UserManager<ApplicationU
                 LatestWeight = db.HealthMeasurements.Where(m => m.ClientId == u.Id)
                     .OrderByDescending(m => m.Date).ThenByDescending(m => m.Id)
                     .Select(m => (decimal?)m.WeightKg).FirstOrDefault(),
+                PreviousWeight = db.HealthMeasurements.Where(m => m.ClientId == u.Id)
+                    .OrderByDescending(m => m.Date).ThenByDescending(m => m.Id)
+                    .Select(m => (decimal?)m.WeightKg).Skip(1).FirstOrDefault(),
+                // Height is only entered now and then, so BMI uses the latest height known.
+                LatestHeight = db.HealthMeasurements.Where(m => m.ClientId == u.Id && m.HeightCm != null)
+                    .OrderByDescending(m => m.Date).ThenByDescending(m => m.Id)
+                    .Select(m => m.HeightCm).FirstOrDefault(),
                 WorkoutsThisWeek = db.WorkoutLogs.Count(l => l.ClientId == u.Id && l.Date >= weekStart),
                 ActivePlans = db.WorkoutPlans.Count(p => p.ClientId == u.Id && p.TrainerId == trainerId && p.IsActive)
                     + db.DietPlans.Count(p => p.ClientId == u.Id && p.TrainerId == trainerId && p.IsActive),
@@ -74,6 +81,8 @@ public class ClientsController(ApplicationDbContext db, UserManager<ApplicationU
 
         return clients.Select(c => new ClientSummary(
                 c.Id, c.FullName, c.Email ?? string.Empty, Dates.Age(c.DateOfBirth), c.LatestWeight,
+                c.LatestWeight - c.PreviousWeight,
+                c.LatestWeight is { } w ? new HealthMeasurement { WeightKg = w, HeightCm = c.LatestHeight }.Bmi : null,
                 c.WorkoutsThisWeek, c.ActivePlans,
                 new[] { c.LastWorkout, c.LastMeal, c.LastMeasurement }.Max(), c.PhotoUpdatedAt))
             .ToList();

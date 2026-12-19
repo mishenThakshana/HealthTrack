@@ -2,6 +2,21 @@
 
 A log of every task completed on HealthTrack, newest first.
 
+## 2026-12-19 — BMI and weight change in the trainer's client progress table
+
+Commit: not committed yet
+
+### Problem
+- A trainer's "Client progress" table (dashboard and My clients) only showed each client's latest weight. Client Test 11 logged 98.0 kg and then 80.0 kg at 170 cm (BMI 33.9, then 27.7). The table showed just "80.0 kg", so the trainer could not see the BMI or that it had dropped. The data and the latest-weight query were both correct; the table simply had no progress information.
+
+### Changed
+- **`HealthTrack/Controllers/ClientsController.cs`** (`GetClientSummariesAsync`): the query also loads the previous weight (the second-newest measurement by date, then id) and the latest known height. Height is only entered now and then, so it uses the newest measurement that has a height, as the client dashboard and Progress page do. It works out the weight change and the BMI from these.
+- **`HealthTrack/Models/ViewModels/TrainerViewModels.cs`**: `ClientSummary` gains `WeightChangeKg` and `Bmi`.
+- **`HealthTrack/Views/Shared/_ClientTable.cshtml`**: the Weight cell now shows the change since the previous entry under the weight (for example "-18.0 kg"). A new BMI column shows the BMI with its category (for example "27.7 / Overweight"). This shared partial is used by both the trainer dashboard and the Clients index.
+
+### Verified
+- `dotnet build` with no errors and no warnings. I ran a separate copy on port 5299 and signed in as Client Test 11's trainer. The dashboard row shows 80.0 kg, -18.0 kg, BMI 27.7, Overweight.
+
 ## 2026-12-19 — .NET SDK upgrade and EF Core / Identity security patch
 
 Commit: not committed yet

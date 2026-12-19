@@ -6,6 +6,7 @@
             <tr>
                 <th>Client</th>
                 <th class="text-end">Weight</th>
+                <th class="text-end">BMI</th>
                 <th class="text-end">Workouts <span class="d-none d-md-inline">this week</span></th>
                 <th class="text-end d-none d-md-table-cell">Active plans</th>
                 <th class="text-end d-none d-md-table-cell">Last activity</th>
@@ -24,7 +25,20 @@
                             </div>
                         </div>
                     </td>
-                    <td class="text-end text-nowrap">@(c.LatestWeightKg is { } w ? $"{w:0.0} kg" : "—")</td>
+                    <td class="text-end text-nowrap">
+                        @(c.LatestWeightKg is { } w ? $"{w:0.0} kg" : "—")
+                        @if (c.WeightChangeKg is { } change)
+                        {
+                            <div class="small text-muted" title="Change since previous entry">@($"{change:+0.0;-0.0;0.0} kg")</div>
+                        }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        @(c.Bmi?.ToString("0.0") ?? "—")
+                        @if (c.Bmi is { } bmi)
+                        {
+                            <div class="small text-muted">@HealthTrack.Helpers.Bmi.Category(bmi)</div>
+                        }
+                    </td>
                     <td class="text-end">@c.WorkoutsThisWeek</td>
                     <td class="text-end d-none d-md-table-cell">@c.ActivePlans</td>
                     <td class="text-end text-nowrap small d-none d-md-table-cell">@(c.LastActivity?.ToString("d MMM") ?? "—")</td>

@@ -167,12 +167,10 @@ public class ProgressController(
         foreach (var m in measurements)
         {
             height = m.HeightCm ?? height;
-            var point = (m.Date, m, new HealthMeasurement { WeightKg = m.WeightKg, HeightCm = height }.Bmi);
-            if (points.Count > 0 && points[^1].Date == m.Date)
-                points[^1] = point;
-            else
-                points.Add(point);
+            // Every entry is its own point, so two entries on one day still show the change between them.
+            points.Add((m.Date, m, new HealthMeasurement { WeightKg = m.WeightKg, HeightCm = height }.Bmi));
         }
+        var sharedDates = points.GroupBy(p => p.Date).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
 
         var workouts = await db.WorkoutLogs
             .Where(l => l.ClientId == client.Id && l.Date >= from && l.Date <= to)
@@ -191,7 +189,9 @@ public class ProgressController(
         var mealDays = meals.Where(m => m.Calories is not null).GroupBy(m => m.Date)
             .ToDictionary(g => g.Key, g => g.Sum(m => m.Calories!.Value));
 
-        var labels = points.Select(p => p.Date.ToString(days > 180 ? "d MMM yy" : "d MMM")).ToList();
+        // A day with more than one entry adds the time each was logged, so its labels stay apart.
+        var labels = points.Select(p => p.Date.ToString(days > 180 ? "d MMM yy" : "d MMM")
+            + (sharedDates.Contains(p.Date) ? p.Entry.CreatedAt.ToLocalTime().ToString(" HH:mm") : "")).ToList();
         var first = points.FirstOrDefault();
         var last = points.LastOrDefault();
         var feedback = await db.ProgressFeedback
