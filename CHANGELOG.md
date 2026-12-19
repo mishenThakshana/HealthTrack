@@ -2,6 +2,28 @@
 
 A log of every task completed on HealthTrack, newest first.
 
+## 2026-12-19 — .NET SDK upgrade and EF Core / Identity security patch
+
+Commit: not committed yet
+
+### Changed
+- **Development machine:** replaced .NET SDK 10.0.203 (runtime 10.0.7) with SDK 10.0.405 (runtime 10.0.16). The VS Code C# extension 11.10.7 needs SDK 10.0.400 or later and would not load the project without it. No project files were needed for this; there is no `global.json`.
+- **`HealthTrack/HealthTrack.csproj`:** `Microsoft.AspNetCore.Identity.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore.Design`, `Microsoft.EntityFrameworkCore.SqlServer` and `Microsoft.EntityFrameworkCore.Tools` moved from 10.0.12 to 10.0.16 together. C# Doctor flagged a moderate known vulnerability in the Identity package at 10.0.12. All four are bumped so EF Core stays on one version. Patch release, so no code or migration changes.
+
+### Verified
+- `dotnet build` with no errors and no warnings. `dotnet list package --vulnerable --include-transitive` reports no vulnerable packages.
+
+## 2026-12-17 — Viva preparation notes
+
+Commit: not committed yet
+
+### Added
+- **`VIVA_PREP_NOTES.md`** (repository root): a 60-second summary, tech stack and reasons, architecture and dependency injection lifetimes, data model, security, key flows (registration, appointments, plan logging, notifications, reminders, reports), testing, known weaknesses, likely questions with answers, a demo script and a "show me the code" file table. No code changed.
+
+### Noted while reading the code (not fixed)
+- A trainer can still view and edit the plans they made for a client who has since changed trainer.
+- The README lists injuries and allergies as encrypted, but the model only has `HealthConditions`.
+
 ## 2026-10-23 — Test data seeder and meal reminder fix
 
 Commit: not committed yet

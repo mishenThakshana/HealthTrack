@@ -1,0 +1,7 @@
+Health Track - Personal health and fitness management webapp built with ASP NET (.NET 10).
+
+Entity Framework - Object relational mapper to interact with database with c# objects instead of writing SQL queries
+
+ASP.NET Core Identity - Built in authentication and user management framework 
+
+
