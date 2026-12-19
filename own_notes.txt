@@ -4,4 +4,10 @@ Entity Framework - Object relational mapper to interact with database with c# ob
 
 ASP.NET Core Identity - Built in authentication and user management framework 
 
+Chart.js, ClosedXML (Excel), QuestPDF (PDF)
 
+Passwords are hashed by ASP.NET Core Identity's built-in PasswordHasher
+
+Validations, Rate Limiting
+
+Prevented CSRF, SQL Injection (Parameterized). 
